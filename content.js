@@ -138,10 +138,13 @@ const convertPrice = (badge) => {
             translateBtn.innerText = "TRADUZINDO...";
             
             try {
-                const desc = document.querySelector('.desc--GaIUKUQY') || document.querySelector('[class*="desc--"]');
-                if (desc) {
-                    const translatedDesc = await translateText(desc.innerText);
-                    desc.innerHTML = `<div style="background: rgba(76, 175, 80, 0.1); border-left: 4px solid #4CAF50; padding: 10px; margin-bottom: 15px; border-radius: 0 8px 8px 0; color: #4CAF50; font-weight: bold;">[TRADUÇÃO AUTOMÁTICA]</div>` + translatedDesc.replace(/\n/g, '<br>');
+                const descElements = document.querySelectorAll('.desc--GaIUKUQY, [class*="desc--"], [class*="detail--"], [class*="description--"]');
+                for (const desc of descElements) {
+                    if (desc.innerText.trim() && !desc.getAttribute('data-icaro-translated')) {
+                        const translatedDesc = await translateText(desc.innerText);
+                        desc.innerHTML = `<div style="background: rgba(76, 175, 80, 0.1); border-left: 4px solid #4CAF50; padding: 10px; margin-bottom: 15px; border-radius: 0 8px 8px 0; color: #4CAF50; font-weight: bold;">[TRADUÇÃO AUTOMÁTICA]</div>` + (translatedDesc || '').replace(/\n/g, '<br>');
+                        desc.setAttribute('data-icaro-translated', 'true');
+                    }
                 }
 
                 const labelsContainer = document.querySelector('.labels--ndhPFgp8') || document.querySelector('[class*="labels--"]');
@@ -187,7 +190,7 @@ const translateText = async (text) => {
 
 // --- 4. SCANNER DE HARDWARE (BATERIA ANTI-CICLOS + EFICIÊNCIA) ---
 const analyzeProduct = (badge) => {
-    const desc = document.querySelector('.desc--GaIUKUQY') || document.querySelector('[class*="desc--"]');
+    const desc = document.querySelector('.desc--GaIUKUQY, [class*="desc--"], [class*="detail--"], [class*="description--"]');
     const labels = document.querySelector('.labels--ndhPFgp8');
     if (!desc && !labels) return;
     if (document.getElementById('product-analysis-section')) return;
